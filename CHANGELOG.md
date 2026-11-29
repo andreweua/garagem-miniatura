@@ -11,6 +11,15 @@ Todas as alterações notáveis deste projeto serão documentadas neste arquivo,
 
 ---
 
+## [2.9.3] - 2026-11-29
+### Corrigido
+- **Integração de Novos Veículos da Curadoria no Acervo:** Correção no fluxo de aprovação de "Novas Aquisições" na Fila de Moderação da Curadoria. Agora, ao aprovar um novo veículo analisado pela IA, ele é automaticamente cadastrado no acervo com ID sequencial (`#106+`), foto vinculada, história salva e rolagem suave com destaque visual para o novo card.
+- **Atalho "Abrir no Formulário de Cadastro":** Adicionado botão para transferir automaticamente os dados gerados pela IA para a aba de cadastro, permitindo ao curador revisar e ajustar especificações antes de registrar.
+- **Compressão Automática Anti-Quota:** Padronização da compressão de imagens (800px / ~60KB) em todos os seletores de arquivo e câmeras, prevenindo que fotos de alta resolução excedam a cota do navegador (`QuotaExceededError`).
+- **Badge Visual de Veículo Novo:** Inclusão do selo `✨ Novo` nos cards do catálogo cadastrados pelo curador.
+
+---
+
 ## [2.9.2] - 2026-10-30
 ### Corrigido
 - **Atualização dos Modelos Gemini AI (Erro 404):** Substituição dos modelos descontinuados (`gemini-1.5-flash`, `gemini-2.5-flash`) pelos modelos oficiais vigentes da Google AI Studio (`gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-3-flash-preview` e `gemini-3.8-flash`), eliminando o erro 404 no Scanner e reduzindo o tempo de reconhecimento para ~1.2s.

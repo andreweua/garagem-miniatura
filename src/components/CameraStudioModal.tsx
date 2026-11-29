@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { compressAndStripExifBase64 } from '../utils/carParser';
 
 interface CameraStudioModalProps {
   isOpen: boolean;
@@ -145,10 +146,13 @@ export function CameraStudioModal({
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       const dataUrl = String(ev.target?.result || '');
+      const compressed = await compressAndStripExifBase64(dataUrl, 800);
       stopCamera();
-      onCapture(dataUrl);
+      onCapture(
+        compressed.startsWith('data:') ? compressed : `data:image/jpeg;base64,${compressed}`
+      );
       onClose();
     };
     reader.readAsDataURL(file);

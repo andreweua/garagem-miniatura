@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CarItem, IaReportEntry, StoriesMap } from '../types/car';
 import { CameraStudioModal } from './CameraStudioModal';
 import { GoogleGenAI } from '@google/genai';
+import { compressAndStripExifBase64, parseNewCarFromReport } from '../utils/carParser';
 
 interface CuratorModalProps {
   isOpen: boolean;
@@ -74,6 +75,25 @@ export function CuratorModal({
 
   // Filtro na fila de moderação
   const [queueFilter, setQueueFilter] = useState<'todos' | 'novos' | 'existentes'>('todos');
+
+  const handlePreFillAddCar = (report: IaReportEntry) => {
+    const parsed = parseNewCarFromReport(
+      report,
+      nextCarId,
+      editingReportId === report.id ? editingReportText : undefined
+    );
+    setMarca(parsed.marca);
+    setModelo(parsed.modelo);
+    setAno(parsed.ano !== '—' ? parsed.ano : '');
+    setCategoria(parsed.categoria);
+    setFabricante(parsed.fabricante);
+    setEscala(parsed.escala || '1:64');
+    setHistoria(parsed.historia || '');
+    if (parsed.foto) {
+      setNewCarPhoto(parsed.foto);
+    }
+    setActiveTab('add_car');
+  };
 
   const handleSyncCloud = async () => {
     if (!onSyncCloudReports) return;
@@ -480,6 +500,20 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                             </div>
 
                             <div className="moderation-content">
+                              {report.imageBase64 && (
+                                <div style={{ marginBottom: '10px' }}>
+                                  <img
+                                    src={report.imageBase64}
+                                    alt="Foto da miniatura"
+                                    style={{
+                                      maxHeight: '110px',
+                                      borderRadius: '8px',
+                                      objectFit: 'cover',
+                                      border: '1px solid rgba(255, 255, 255, 0.15)'
+                                    }}
+                                  />
+                                </div>
+                              )}
                               {editingReportId === report.id ? (
                                 <textarea
                                   className="story-textarea"
@@ -520,8 +554,19 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                                     className="btn-primary"
                                     onClick={() => onApproveReport(report)}
                                   >
-                                    ✅ Aprovar para o Catálogo
+                                    {report.isNewAcquisition
+                                      ? '➕ Cadastrar no Catálogo'
+                                      : '✅ Aprovar para o Catálogo'}
                                   </button>
+                                  {report.isNewAcquisition && (
+                                    <button
+                                      type="button"
+                                      className="btn-secondary"
+                                      onClick={() => handlePreFillAddCar(report)}
+                                    >
+                                      📋 Abrir no Formulário
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     className="btn-mini btn-mini-cancel"
@@ -655,7 +700,15 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                               const file = e.target.files?.[0];
                               if (file) {
                                 const reader = new FileReader();
-                                reader.onload = (ev) => setNewCarPhoto(String(ev.target?.result || ''));
+                                reader.onload = async (ev) => {
+                                  const raw = String(ev.target?.result || '');
+                                  const compressed = await compressAndStripExifBase64(raw, 800);
+                                  setNewCarPhoto(
+                                    compressed.startsWith('data:')
+                                      ? compressed
+                                      : `data:image/jpeg;base64,${compressed}`
+                                  );
+                                };
                                 reader.readAsDataURL(file);
                               }
                             }}

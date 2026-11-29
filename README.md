@@ -1,11 +1,11 @@
-# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.2)
+# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.3)
 
 > Progressive Web App (PWA) e App Multiplataforma Nativo (**Android** + **iOS**) com arquitetura **Live Over-The-Air (OTA)** para catalogação, preservação histórica, filtragem inteligente, Painel de Curadoria In-App com PIN, Fila de Moderação em Nuvem, Modal de 3 Abas com Zoom, Notificador Inteligente de Atualizações e Scanner Fotográfico com Inteligência Artificial para réplicas automotivas em miniatura.
 
 Desenvolvido por **PereiraLabs (Divisão de Tecnologia e IA da Louzada & Pereira - Soluções Digitais)**.  
 Hospedagem Oficial em Produção: [andreweua.github.io/garagem-miniatura/](https://andreweua.github.io/garagem-miniatura/)  
 Repositório Oficial: [github.com/andreweua/garagem-miniatura](https://github.com/andreweua/garagem-miniatura)  
-Último APK Android (v2.9.2): [Garagem-Miniatura-v2.9.2.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.2/Garagem-Miniatura-v2.9.2.apk)
+Último APK Android (v2.9.3): [Garagem-Miniatura-v2.9.3.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.3/Garagem-Miniatura-v2.9.3.apk)
 
 ---
 
@@ -156,6 +156,11 @@ npm run build:ios
 ## 📝 Histórico Completo de Versões e Evolução do Projeto
 
 ### 💎 Ciclo de Refinamento de UX, Curadoria Cloud & Alta Performance (v2.9)
+* **v2.9.3:**
+  - **Aprovação e Registro Automático de Novas Aquisições:** Ao aprovar uma nova miniatura na Fila de Moderação da Curadoria, o sistema automaticamente cadastra o veículo no acervo com ID sequencial (`#106+`), vincula a foto comprimida, salva a história no catálogo e realiza a navegação com destaque visual para o novo card.
+  - **Atalho "Abrir no Formulário de Cadastro":** Botão na moderação para transferir os dados da IA diretamente para o formulário de cadastro, permitindo revisão prévia do curador.
+  - **Compressão Anti-Quota no Armazenamento:** Redimensionamento de fotos e limpeza de metadados EXIF em todos os seletores de imagem, prevenindo o erro `QuotaExceededError` no navegador e assegurando persistência duradoura.
+  - **Selo de Destaque `✨ Novo`:** Identificação visual nos cards das miniaturas adicionadas pelo curador.
 * **v2.9.2:**
   - **Correção Definitiva do Erro 404 da Google AI Studio:** Substituição completa dos modelos descontinuados (`gemini-1.5-flash` e `gemini-2.5-flash`) pelos modelos oficiais vigentes da família Google Gemini 3.x:
     - Motor principal: `gemini-3.5-flash-lite` (latência recorde de ~1.2s para reconhecimento de foto);

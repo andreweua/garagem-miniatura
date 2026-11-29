@@ -11,6 +11,7 @@ import { CameraStudioModal } from './components/CameraStudioModal';
 import { UpdateNotificationModal } from './components/UpdateNotificationModal';
 import { playNotificationSound } from './utils/audioNotification';
 import { fetchLatestVersion, isNewerVersion, type RemoteVersionInfo } from './utils/versionChecker';
+import { parseNewCarFromReport } from './utils/carParser';
 import type {
   CarItem,
   CarCategory,
@@ -230,7 +231,7 @@ function CarImage({ car, className }: { car: CarItem; className?: string }) {
 
   return (
     <img
-      src={encodeURI(fotoPath)}
+      src={fotoPath.startsWith('data:') ? fotoPath : encodeURI(fotoPath)}
       alt={`${car.marca} ${car.modelo}`}
       className={className}
       loading="lazy"
@@ -938,7 +939,12 @@ export default function App() {
       detectedVehicleName: analysis.matchedCar
         ? `#${analysis.matchedCar.id} ${analysis.matchedCar.marca} ${analysis.matchedCar.modelo}`
         : analysis.detectedName,
-      cleanMarkdown
+      cleanMarkdown,
+      imageBase64: interceptedImageBase64
+        ? (interceptedImageBase64.startsWith('data:')
+            ? interceptedImageBase64
+            : `data:image/jpeg;base64,${interceptedImageBase64}`)
+        : null
     };
 
     const txtContent = [
@@ -1334,19 +1340,49 @@ export default function App() {
       if (targetCar) {
         handleSaveStory(targetCar, finalText);
       }
-    }
 
-    setIaReports((prev) => {
-      const updated = prev.map((r) =>
-        r.id === report.id ? { ...r, status: 'approved' as const, cleanMarkdown: finalText } : r
+      setIaReports((prev) => {
+        const updated = prev.map((r) =>
+          r.id === report.id ? { ...r, status: 'approved' as const, cleanMarkdown: finalText } : r
+        );
+        try {
+          localStorage.setItem('garagem_ia_reports', JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+
+      alert('✅ História do veículo aprovada e atualizada no catálogo!');
+      navigateToCarById(report.matchedCarId);
+    } else {
+      // É uma Nova Aquisição! Cadastra o novo veículo automaticamente no acervo!
+      const nextId = Math.max(0, ...allCars.map((c) => c.id)) + 1;
+      const newCar = parseNewCarFromReport(report, nextId, finalText);
+      handleAddNewCar(newCar);
+
+      setIaReports((prev) => {
+        const updated = prev.map((r) =>
+          r.id === report.id
+            ? {
+                ...r,
+                status: 'approved' as const,
+                cleanMarkdown: finalText,
+                matchedCarId: newCar.id,
+                isNewAcquisition: false
+              }
+            : r
+        );
+        try {
+          localStorage.setItem('garagem_ia_reports', JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+
+      alert(
+        `🎉 Novo veículo #${newCar.id} (${newCar.marca} ${newCar.modelo}) aprovado e adicionado com sucesso ao acervo!`
       );
-      try {
-        localStorage.setItem('garagem_ia_reports', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-
-    alert('✅ Sugestão aprovada e integrada com sucesso ao catálogo!');
+      setCuratorModalOpen(false);
+      navigateToCarById(newCar.id);
+    }
   };
 
   const handleDiscardReport = (reportId: string) => {
@@ -1810,7 +1846,14 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                           aria-label={`Ver detalhes de ${car.modelo}`}
                           onClick={() => setSelectedCar(car)}
                         >
-                          <div className="card-brand">{car.marca}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                            <div className="card-brand">{car.marca}</div>
+                            {(car.id > 105 || customCars.some((c) => c.id === car.id)) && (
+                              <span style={{ fontSize: '0.68rem', background: '#16a34a', color: '#fff', padding: '1px 7px', borderRadius: '10px', fontWeight: 600 }}>
+                                ✨ Novo
+                              </span>
+                            )}
+                          </div>
                           <h2 className="card-title">{car.modelo}</h2>
                           {storyPreviewMap.get(car.id) && (
                             <p className="card-story-preview">
