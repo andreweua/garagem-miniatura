@@ -1,11 +1,11 @@
-# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.4)
+# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.5)
 
 > Progressive Web App (PWA) e App Multiplataforma Nativo (**Android** + **iOS**) com arquitetura **Live Over-The-Air (OTA)** para catalogação, preservação histórica, filtragem inteligente, Painel de Curadoria In-App com PIN, Fila de Moderação em Nuvem, Modal de 3 Abas com Zoom, Notificador Inteligente de Atualizações e Scanner Fotográfico com Inteligência Artificial para réplicas automotivas em miniatura.
 
 Desenvolvido por **PereiraLabs (Divisão de Tecnologia e IA da Louzada & Pereira - Soluções Digitais)**.  
 Hospedagem Oficial em Produção: [andreweua.github.io/garagem-miniatura/](https://andreweua.github.io/garagem-miniatura/)  
 Repositório Oficial: [github.com/andreweua/garagem-miniatura](https://github.com/andreweua/garagem-miniatura)  
-Último APK Android (v2.9.4): [Garagem-Miniatura-v2.9.4.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.4/Garagem-Miniatura-v2.9.4.apk)
+Último APK Android (v2.9.5): [Garagem-Miniatura-v2.9.5.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.5/Garagem-Miniatura-v2.9.5.apk)
 
 ---
 
@@ -156,6 +156,11 @@ npm run build:ios
 ## 📝 Histórico Completo de Versões e Evolução do Projeto
 
 ### 💎 Ciclo de Refinamento de UX, Curadoria Cloud & Alta Performance (v2.9)
+* **v2.9.5:**
+  - **Troca e Remoção de Fotos:** Suporte completo para curadores autenticados com PIN trocarem ou removerem fotos de miniaturas (`📷 Trocar Foto` e `🗑️ Remover Foto`), restaurando a foto padrão do acervo quando desejado.
+  - **Edição In-App de Ficha Técnica:** Adição do modo `✏️ Editar Ficha` no modal de detalhes, possibilitando editar em tempo real o Preço de Compra, Fabricante, Escala e Local/Loja de Aquisição.
+  - **Geolocalização Automática de Estabelecimentos (GPS):** Botão `📍 Puxar Local (GPS)` com geocodificação reversa via OpenStreetMap Nominatim, identificando automaticamente lojas, shoppings, bairros e cidades onde a miniatura foi adquirida, mantendo total suporte para digitação manual quando preferido.
+  - **Preço e Local no Cadastro:** Novos campos integrados no formulário de inclusão de novos veículos da Curadoria e extração automática pelo parser de relatórios da IA.
 * **v2.9.4:**
   - **Veículo #106 (Toyota SW4 Hilux 2020) Integrado Nativamente:** Lançamento oficial no catálogo mestre `cars.ts` e publicação global para todos os dispositivos e versão Web PWA.
   - **Eliminação de Alucinações de Escala e Fabricante:** Removidas suposições arbitrárias de "Hot Wheels" e "1:64"; itens sem informação explícita permanecem como `—` para preenchimento manual pelo curador.

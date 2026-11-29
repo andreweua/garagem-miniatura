@@ -164,6 +164,14 @@ export function parseNewCarFromReport(
     foto = `data:image/jpeg;base64,${foto}`;
   }
 
+  // Extrai preço de compra se informado explicitamente no texto (ex: Preço: R$ 19,90)
+  const precoMatch = text.match(/(?:pre[çc]o|valor)(?:\s*(?:de\s*compra)?\s*[:=]\s*)([R$\d,.\s]+)/i);
+  const precoCompra = precoMatch ? precoMatch[1].trim() : undefined;
+
+  // Extrai local de compra se informado explicitamente no texto (ex: Local: Havan - SP)
+  const localMatch = text.match(/(?:local|loja|estabelecimento|adquirido\s*em|comprado\s*em)(?:\s*[:=]\s*)([^\n\r,;]+)/i);
+  const localCompra = localMatch ? localMatch[1].trim() : undefined;
+
   return {
     id: nextId,
     marca,
@@ -174,6 +182,8 @@ export function parseNewCarFromReport(
     escala,
     icon,
     foto,
+    precoCompra,
+    localCompra,
     historia: text
   };
 }

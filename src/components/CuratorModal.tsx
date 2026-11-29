@@ -3,6 +3,7 @@ import { CarItem, IaReportEntry, StoriesMap } from '../types/car';
 import { CameraStudioModal } from './CameraStudioModal';
 import { GoogleGenAI } from '@google/genai';
 import { compressAndStripExifBase64, parseNewCarFromReport } from '../utils/carParser';
+import { fetchCurrentLocationName } from '../utils/geolocation';
 
 interface CuratorModalProps {
   isOpen: boolean;
@@ -59,6 +60,8 @@ export function CuratorModal({
   const [categoria, setCategoria] = useState('Esportivo');
   const [escala, setEscala] = useState('1:64');
   const [precoCompra, setPrecoCompra] = useState('');
+  const [localCompra, setLocalCompra] = useState('');
+  const [isFetchingGps, setIsFetchingGps] = useState(false);
   const [historia, setHistoria] = useState('');
   const [newCarPhoto, setNewCarPhoto] = useState<string | null>(null);
 
@@ -88,6 +91,8 @@ export function CuratorModal({
     setCategoria(parsed.categoria);
     setFabricante(parsed.fabricante);
     setEscala(parsed.escala || '1:64');
+    if (parsed.precoCompra) setPrecoCompra(parsed.precoCompra);
+    if (parsed.localCompra) setLocalCompra(parsed.localCompra);
     setHistoria(parsed.historia || '');
     if (parsed.foto) {
       setNewCarPhoto(parsed.foto);
@@ -249,6 +254,7 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
       foto: newCarPhoto || '',
       escala: escala.trim() || '1:64',
       precoCompra: precoCompra.trim() || undefined,
+      localCompra: localCompra.trim() || undefined,
       historia: historia.trim() || undefined
     };
 
@@ -262,6 +268,7 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
     setCategoria('Esportivo');
     setEscala('1:64');
     setPrecoCompra('');
+    setLocalCompra('');
     setHistoria('');
     setNewCarPhoto(null);
     setAiFillMsg(null);
@@ -675,6 +682,47 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                           placeholder="Ex: R$ 14,90"
                           value={precoCompra}
                           onChange={(e) => setPrecoCompra(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ margin: 0 }}>🏪 Local / Estabelecimento de Compra (Opcional):</label>
+                          <button
+                            type="button"
+                            className="btn-mini"
+                            style={{
+                              padding: '3px 10px',
+                              fontSize: '0.78rem',
+                              background: 'rgba(59, 130, 246, 0.2)',
+                              border: '1px solid rgba(59, 130, 246, 0.4)',
+                              color: '#93c5fd',
+                              borderRadius: '6px',
+                              cursor: 'pointer'
+                            }}
+                            disabled={isFetchingGps}
+                            onClick={async () => {
+                              setIsFetchingGps(true);
+                              try {
+                                const res = await fetchCurrentLocationName();
+                                if (res.success && res.formatted) {
+                                  setLocalCompra(res.formatted);
+                                } else {
+                                  alert(res.error || 'Não foi possível capturar o local via GPS. Você pode digitar manualmente.');
+                                }
+                              } finally {
+                                setIsFetchingGps(false);
+                              }
+                            }}
+                          >
+                            {isFetchingGps ? '⏳ Buscando GPS...' : '📍 Puxar Local (GPS)'}
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Ex: Havan - Ribeirão Preto / SP ou Loja de Brinquedos"
+                          value={localCompra}
+                          onChange={(e) => setLocalCompra(e.target.value)}
                         />
                       </div>
                     </div>

@@ -11,6 +11,15 @@ Todas as alterações notáveis deste projeto serão documentadas neste arquivo,
 
 ---
 
+## [2.9.5] - 2026-11-29
+### Adicionado & Aprimorado
+- **Troca e Remoção de Foto da Miniatura:** Botões dedicados `📷 Trocar Foto` e `🗑️ Remover Foto` (com confirmação e restauração da imagem padrão) disponíveis no modal de detalhes do veículo para curadores autenticados com PIN.
+- **Edição Completa de Ficha Técnica:** Adicionado o modo `✏️ Editar Ficha` no modal de detalhes, permitindo alterar em tempo real: Preço de Compra, Fabricante da Miniatura, Escala e Local/Loja de Aquisição.
+- **Detecção de Localização e Estabelecimento Comercial (GPS):** Integração com OpenStreetMap Nominatim e Geolocation API nativa. O botão `📍 Puxar Local (GPS)` captura as coordenadas e identifica automaticamente o nome do estabelecimento comercial, shopping, loja ou rua e cidade, com suporte a fallback manual caso o GPS esteja desligado ou indisponível.
+- **Campos de Preço e Local de Compra no Cadastro:** Disponibilizados no formulário de inclusão de novos veículos da Curadoria e extraídos automaticamente dos relatórios da IA quando informados.
+
+---
+
 ## [2.9.4] - 2026-11-29
 ### Adicionado & Corrigido
 - **Veículo #106 (Toyota SW4 Hilux 2020) Oficializado no Catálogo Global:** Adicionado nativamente ao `cars.ts` e distribuído para todos os celulares e para a versão Web PWA em produção.

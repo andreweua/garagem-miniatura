@@ -12,6 +12,7 @@ import { UpdateNotificationModal } from './components/UpdateNotificationModal';
 import { playNotificationSound } from './utils/audioNotification';
 import { fetchLatestVersion, isNewerVersion, type RemoteVersionInfo } from './utils/versionChecker';
 import { parseNewCarFromReport } from './utils/carParser';
+import { fetchCurrentLocationName } from './utils/geolocation';
 import type {
   CarItem,
   CarCategory,
@@ -342,6 +343,24 @@ export default function App() {
     () => localStorage.getItem('garagem_curator_session') === 'true'
   );
   const [isScannerStudioCamOpen, setIsScannerStudioCamOpen] = useState(false);
+
+  // Estados para edição rápida de especificações da miniatura (Modo Curador)
+  const [isEditingSpecs, setIsEditingSpecs] = useState(false);
+  const [editSpecsPreco, setEditSpecsPreco] = useState('');
+  const [editSpecsLocal, setEditSpecsLocal] = useState('');
+  const [editSpecsFabricante, setEditSpecsFabricante] = useState('');
+  const [editSpecsEscala, setEditSpecsEscala] = useState('');
+  const [isFetchingGpsModal, setIsFetchingGpsModal] = useState(false);
+
+  useEffect(() => {
+    if (selectedCar) {
+      setEditSpecsPreco(selectedCar.precoCompra || '');
+      setEditSpecsLocal(selectedCar.localCompra || '');
+      setEditSpecsFabricante(selectedCar.fabricante || '');
+      setEditSpecsEscala(selectedCar.escala || '');
+      setIsEditingSpecs(false);
+    }
+  }, [selectedCar?.id]);
 
   // Notificação de Nova Versão (Visual e Sonora)
   const [remoteUpdateInfo, setRemoteUpdateInfo] = useState<RemoteVersionInfo | null>(null);
@@ -1349,7 +1368,31 @@ export default function App() {
       setSelectedCar((prev) => (prev ? { ...prev, foto: dataUrl } : null));
     }
 
-    alert('📸 Foto da miniatura atualizada com sucesso no seu acervo!');
+    if (!dataUrl) {
+      alert('🗑️ Foto personalizada removida! A imagem padrão foi restaurada.');
+    } else {
+      alert('📸 Foto da miniatura atualizada com sucesso no seu acervo!');
+    }
+  };
+
+  const handleUpdateCarSpecs = (carId: number, updates: Partial<CarItem>) => {
+    setCustomCars((prev) => {
+      const existing = prev.find((c) => c.id === carId);
+      const baseCar = allCars.find((c) => c.id === carId);
+      if (!baseCar) return prev;
+      const updatedCar = { ...(existing || baseCar), ...updates };
+      const updated = [updatedCar, ...prev.filter((c) => c.id !== carId)];
+      try {
+        localStorage.setItem('garagem_custom_cars', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+
+    if (selectedCar && selectedCar.id === carId) {
+      setSelectedCar((prev) => (prev ? { ...prev, ...updates } : null));
+    }
+
+    alert('💾 Ficha técnica e dados de aquisição atualizados com sucesso no acervo!');
   };
 
   const handleApproveReport = (report: IaReportEntry, updatedStoryText?: string) => {
@@ -2023,7 +2066,7 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                           borderRadius: '8px'
                         }}
                       >
-                        📷 Anexar Foto da Miniatura
+                        {selectedCar.foto && !selectedCar.foto.includes('default') ? '📷 Trocar Foto' : '📷 Anexar Foto'}
                         <input
                           type="file"
                           accept="image/*"
@@ -2046,6 +2089,47 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                           }}
                         />
                       </label>
+
+                      {selectedCar.foto && (
+                        <button
+                          type="button"
+                          className="btn-mini"
+                          style={{
+                            padding: '6px 14px',
+                            fontSize: '0.82rem',
+                            background: 'rgba(239, 68, 68, 0.15)',
+                            border: '1px solid rgba(239, 68, 68, 0.35)',
+                            color: '#fca5a5',
+                            borderRadius: '8px',
+                            cursor: 'pointer'
+                          }}
+                          onClick={() => {
+                            if (window.confirm(`Deseja realmente remover a foto da miniatura #${selectedCar.id} e restaurar a foto padrão?`)) {
+                              handleUpdateCarPhoto(selectedCar.id, '');
+                            }
+                          }}
+                        >
+                          🗑️ Remover Foto
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="btn-mini"
+                        style={{
+                          padding: '6px 14px',
+                          fontSize: '0.82rem',
+                          background: isEditingSpecs ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255, 255, 255, 0.08)',
+                          border: isEditingSpecs ? '1px solid rgba(245, 158, 11, 0.5)' : '1px solid rgba(255, 255, 255, 0.2)',
+                          color: isEditingSpecs ? '#fde68a' : '#e2e8f0',
+                          borderRadius: '8px',
+                          cursor: 'pointer'
+                        }}
+                        onClick={() => setIsEditingSpecs(!isEditingSpecs)}
+                      >
+                        {isEditingSpecs ? '❌ Fechar Edição' : '✏️ Editar Ficha'}
+                      </button>
+
                       <button
                         type="button"
                         className="btn-mini"
@@ -2064,6 +2148,182 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                       >
                         🛡️ Abrir Curadoria
                       </button>
+                    </div>
+                  )}
+
+                  {isCuratorUnlocked && isEditingSpecs && (
+                    <div
+                      style={{
+                        marginTop: '14px',
+                        background: 'rgba(15, 23, 42, 0.75)',
+                        border: '1px solid rgba(59, 130, 246, 0.35)',
+                        borderRadius: '10px',
+                        padding: '14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <strong style={{ fontSize: '0.92rem', color: '#93c5fd' }}>
+                          ✏️ Editando Ficha da Miniatura #{selectedCar.id}
+                        </strong>
+                        <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Modo Curador</span>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '3px' }}>
+                            Preço de Compra:
+                          </label>
+                          <input
+                            type="text"
+                            value={editSpecsPreco}
+                            onChange={(e) => setEditSpecsPreco(e.target.value)}
+                            placeholder="Ex: R$ 14,90"
+                            style={{
+                              width: '100%',
+                              padding: '6px 10px',
+                              borderRadius: '6px',
+                              border: '1px solid rgba(255,255,255,0.2)',
+                              background: 'rgba(0,0,0,0.3)',
+                              color: '#fff',
+                              fontSize: '0.85rem'
+                            }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '3px' }}>
+                            Fabricante da Miniatura:
+                          </label>
+                          <input
+                            type="text"
+                            value={editSpecsFabricante}
+                            onChange={(e) => setEditSpecsFabricante(e.target.value)}
+                            placeholder="Ex: Hot Wheels, Matchbox"
+                            style={{
+                              width: '100%',
+                              padding: '6px 10px',
+                              borderRadius: '6px',
+                              border: '1px solid rgba(255,255,255,0.2)',
+                              background: 'rgba(0,0,0,0.3)',
+                              color: '#fff',
+                              fontSize: '0.85rem'
+                            }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '3px' }}>
+                            Escala da Miniatura:
+                          </label>
+                          <input
+                            type="text"
+                            value={editSpecsEscala}
+                            onChange={(e) => setEditSpecsEscala(e.target.value)}
+                            placeholder="Ex: 1:64, 1:43, 1:18"
+                            style={{
+                              width: '100%',
+                              padding: '6px 10px',
+                              borderRadius: '6px',
+                              border: '1px solid rgba(255,255,255,0.2)',
+                              background: 'rgba(0,0,0,0.3)',
+                              color: '#fff',
+                              fontSize: '0.85rem'
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
+                          <label style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>
+                            🏪 Local / Loja de Compra:
+                          </label>
+                          <button
+                            type="button"
+                            className="btn-mini"
+                            style={{
+                              padding: '2px 8px',
+                              fontSize: '0.75rem',
+                              background: 'rgba(59, 130, 246, 0.25)',
+                              border: '1px solid rgba(59, 130, 246, 0.5)',
+                              color: '#93c5fd',
+                              borderRadius: '6px',
+                              cursor: 'pointer'
+                            }}
+                            disabled={isFetchingGpsModal}
+                            onClick={async () => {
+                              setIsFetchingGpsModal(true);
+                              try {
+                                const res = await fetchCurrentLocationName();
+                                if (res.success && res.formatted) {
+                                  setEditSpecsLocal(res.formatted);
+                                } else {
+                                  alert(res.error || 'Não foi possível capturar o local via GPS. Você pode digitar manualmente.');
+                                }
+                              } finally {
+                                setIsFetchingGpsModal(false);
+                              }
+                            }}
+                          >
+                            {isFetchingGpsModal ? '⏳ Buscando GPS...' : '📍 Puxar Local (GPS)'}
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          value={editSpecsLocal}
+                          onChange={(e) => setEditSpecsLocal(e.target.value)}
+                          placeholder="Ex: Havan - Ribeirão Preto / SP ou Loja de Brinquedos"
+                          style={{
+                            width: '100%',
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            border: '1px solid rgba(255,255,255,0.2)',
+                            background: 'rgba(0,0,0,0.3)',
+                            color: '#fff',
+                            fontSize: '0.85rem'
+                          }}
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '4px' }}>
+                        <button
+                          type="button"
+                          className="btn-mini"
+                          style={{
+                            padding: '6px 12px',
+                            background: 'rgba(255,255,255,0.08)',
+                            border: '1px solid rgba(255,255,255,0.2)',
+                            color: '#e2e8f0',
+                            borderRadius: '6px',
+                            cursor: 'pointer'
+                          }}
+                          onClick={() => setIsEditingSpecs(false)}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          style={{
+                            padding: '6px 16px',
+                            fontSize: '0.85rem'
+                          }}
+                          onClick={() => {
+                            handleUpdateCarSpecs(selectedCar.id, {
+                              precoCompra: editSpecsPreco.trim() || undefined,
+                              localCompra: editSpecsLocal.trim() || undefined,
+                              fabricante: editSpecsFabricante.trim() || undefined,
+                              escala: editSpecsEscala.trim() || undefined
+                            });
+                            setIsEditingSpecs(false);
+                          }}
+                        >
+                          💾 Salvar Ficha
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -2102,12 +2362,18 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                       <span className="spec-label">Escala da Miniatura</span>
                       <strong className="spec-value">{selectedCar.escala || '—'}</strong>
                     </div>
-                    {selectedCar.precoCompra && (
-                      <div className="spec-card">
-                        <span className="spec-label">Preço de Compra</span>
-                        <strong className="spec-value highlight">{selectedCar.precoCompra}</strong>
-                      </div>
-                    )}
+                    <div className="spec-card">
+                      <span className="spec-label">Preço de Compra</span>
+                      <strong className={`spec-value ${selectedCar.precoCompra ? 'highlight' : ''}`}>
+                        {selectedCar.precoCompra || '—'}
+                      </strong>
+                    </div>
+                    <div className="spec-card spec-card-full" style={{ gridColumn: '1 / -1' }}>
+                      <span className="spec-label">Local de Compra</span>
+                      <strong className="spec-value" style={{ wordBreak: 'break-word' }}>
+                        {selectedCar.localCompra ? `🏪 ${selectedCar.localCompra}` : '—'}
+                      </strong>
+                    </div>
                   </div>
                 </div>
               )}

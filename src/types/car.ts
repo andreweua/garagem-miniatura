@@ -17,6 +17,7 @@ export interface CarItem {
   icon: string;
   foto: string;
   precoCompra?: string;
+  localCompra?: string;
   escala?: string;
   historia?: string;
 }
