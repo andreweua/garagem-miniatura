@@ -1,16 +1,17 @@
-# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.0)
+# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.2)
 
-> Progressive Web App (PWA) e App Multiplataforma Nativo (**Android** + **iOS**) com arquitetura **Live Over-The-Air (OTA)** para catalogação, preservação histórica, filtragem inteligente, Painel de Curadoria In-App com PIN, Fila de Moderação em Nuvem, Modal de 3 Abas com Zoom e Scanner Fotográfico com Inteligência Artificial para réplicas automotivas em miniatura.
+> Progressive Web App (PWA) e App Multiplataforma Nativo (**Android** + **iOS**) com arquitetura **Live Over-The-Air (OTA)** para catalogação, preservação histórica, filtragem inteligente, Painel de Curadoria In-App com PIN, Fila de Moderação em Nuvem, Modal de 3 Abas com Zoom, Notificador Inteligente de Atualizações e Scanner Fotográfico com Inteligência Artificial para réplicas automotivas em miniatura.
 
 Desenvolvido por **PereiraLabs (Divisão de Tecnologia e IA da Louzada & Pereira - Soluções Digitais)**.  
 Hospedagem Oficial em Produção: [andreweua.github.io/garagem-miniatura/](https://andreweua.github.io/garagem-miniatura/)  
-Repositório Oficial: [github.com/andreweua/garagem-miniatura](https://github.com/andreweua/garagem-miniatura)
+Repositório Oficial: [github.com/andreweua/garagem-miniatura](https://github.com/andreweua/garagem-miniatura)  
+Último APK Android (v2.9.2): [Garagem-Miniatura-v2.9.2.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.2/Garagem-Miniatura-v2.9.2.apk)
 
 ---
 
 ## 📌 Sobre o Projeto
 
-A **Garagem em Miniatura** é uma plataforma concebida para digitalizar, organizar e preservar um acervo particular de 105 modelos automotivos em miniatura catalogados a partir de registros manuscritos históricos. O sistema opera como um aplicativo instalável de alto desempenho (PWA e nativo via Capacitor 7 para Android e iPhone), oferecendo busca em tempo real com zero lag, visualização em alta definição com zoom em tela cheia, suporte offline completo e curadoria assistida por IA via Google Gemini (`gemini-2.5-flash` via `@google/genai` Models API).
+A **Garagem em Miniatura** é uma plataforma concebida para digitalizar, organizar e preservar um acervo particular de 105 modelos automotivos em miniatura catalogados a partir de registros manuscritos históricos. O sistema opera como um aplicativo instalável de alto desempenho (PWA e nativo via Capacitor 7 para Android e iPhone), oferecendo busca em tempo real com zero lag, visualização em alta definição com zoom em tela cheia, suporte offline completo e curadoria assistida por IA via Google Gemini (`gemini-3.5-flash-lite` e `gemini-3.8-flash` via `@google/genai` Models API).
 
 ---
 
@@ -21,9 +22,13 @@ A **Garagem em Miniatura** é uma plataforma concebida para digitalizar, organiz
   - **Aba 1 (Ficha & Foto):** Foto destacada da miniatura com Lightbox de Zoom em tela cheia ao toque (`🔍 Toque para Ampliar`) e grade moderna de especificações técnicas (*Specs Grid*).
   - **Aba 2 (História & Fatos):** Registro histórico automotivo detalhado, curiosidades da réplica e bloqueio estrito de edição para visitantes (apenas curadores autenticados com PIN podem editar e salvar).
   - **Aba 3 (Miniaturas Relacionadas):** Mini-foto do veículo atual no topo com grid interativo de miniaturas da mesma marca ou categoria, permitindo navegar instantaneamente entre carrinhos com 1 clique.
+* **Central Inteligente de Atualizações (In-App & OTA):**
+  - Barra de notificação flutuante no topo (`.update-floating-bar`) com botão direto de download do novo `.apk` do GitHub.
+  - Ícone de sino com distintivo vermelho de alerta visual e modal com notas completas de versão.
+  - Sincronização automática em segundo plano contra `version.json` e a API do GitHub Releases.
 * **Apps Nativos Android & iOS:** Suporte nativo completo via Capacitor 7 (`com.garagemminiatura.app`), com ícones originais 100% preservados, permissões de câmera/armazenamento e compilação automatizada na nuvem via GitHub Actions.
-* **Live Over-The-Air (OTA) Updates:** O aplicativo nativo sincroniza dinamicamente com a versão web em nuvem mantendo cache offline local (Workbox). Toda alteração no catálogo, fotos ou histórias atualiza no celular dos usuários pelo ar, sem necessidade de baixar um novo APK.
-* **IA Scanner Ultra-Rápido (`gemini-2.5-flash`):** Reconhece a foto da miniatura em cerca de 1 a 2 segundos (tempo reduzido em 80%), analisa o modelo real e encaminha a sugestão automaticamente para a Fila de Moderação da Curadoria.
+* **Live Over-The-Air (OTA) Updates:** O aplicativo nativo sincroniza dinamicamente com a versão web em nuvem mantendo cache offline local (Workbox). Toda alteração no catálogo, fotos ou histórias atualiza no celular dos usuários pelo ar.
+* **IA Scanner Multimodal de Alta Velocidade (`gemini-3.5-flash-lite` / `gemini-3.8-flash`):** Reconhece a foto da miniatura em cerca de **1,2 segundo**, analisa o modelo real e encaminha a sugestão automaticamente para a Fila de Moderação da Curadoria, com fallback multinível livre de erros 404.
 * **Busca Instantânea Zero Lag:** Implementada com `useDeferredValue` do React e pré-indexação em memória (`indexedCars` e `storyPreviewMap`), garantindo digitação instantânea a 60 fps no celular sem travamentos de teclado.
 * **Painel do Curador com Sincronização em Nuvem (Google Drive):** Suporte a consulta de relatórios gerados em outros celulares via `doGet(e)`, importação manual de arquivos `.json`, botão *"🔄 Solicitar Atualização da Nuvem"* e rotina inteligente de antiduplicação de arquivos no Drive (`saveOrUpdateFile`).
 * **Clean UI & Formatação com ReactMarkdown:** Trata a resposta da IA, remove blocos de código brutos e transforma referências como `#1 . Mercedes-Benz 500SL` em links interativos que rolam a tela e abrem o card do veículo.
@@ -151,6 +156,19 @@ npm run build:ios
 ## 📝 Histórico Completo de Versões e Evolução do Projeto
 
 ### 💎 Ciclo de Refinamento de UX, Curadoria Cloud & Alta Performance (v2.9)
+* **v2.9.2:**
+  - **Correção Definitiva do Erro 404 da Google AI Studio:** Substituição completa dos modelos descontinuados (`gemini-1.5-flash` e `gemini-2.5-flash`) pelos modelos oficiais vigentes da família Google Gemini 3.x:
+    - Motor principal: `gemini-3.5-flash-lite` (latência recorde de ~1.2s para reconhecimento de foto);
+    - Fallbacks automáticos em cascata: `gemini-3.5-flash`, `gemini-3-flash-preview` e `gemini-3.8-flash`.
+  - **Geração Automatizada de Release:** Binário `Garagem-Miniatura-v2.9.2.apk` compilado e publicado no GitHub Releases via CI/CD.
+* **v2.9.1:**
+  - **Central e Notificador Flutuante de Atualizações:**
+    - Barra flutuante de alerta no topo (`.update-floating-bar`) avisando instantaneamente sobre novas versões disponíveis com botão direto `⬇️ Baixar APK no GitHub`;
+    - Ícone de sino com badge vermelho de notificação no cabeçalho;
+    - Modal de atualização com changelog detalhado e link do release;
+    - Checagem automática em segundo plano contra `version.json` e a API pública do GitHub Releases.
+  - **Desbloqueio de Rolagem Touch no Mobile PWA:** Remoção do travamento de rolagem vertical nos navegadores mobile gerado por `overflow-x: hidden`, adotando `overflow-x: clip` no body com fluidez plena.
+  - **Versionamento Dinâmico em Tempo de Build:** Extração automática da versão do `package.json` para o `android/app/build.gradle` (`getNpmVersion()`), `public/version.json` via plugin Vite e empacotamento versionado no pipeline GitHub Actions (`Garagem-Miniatura-v{APP_VERSION}.apk`).
 * **v2.9.0:**
   - **Novo Modal do Veículo em 3 Abas Horizontais:**
     1. *Ficha & Foto:* Foto em alta definição com Lightbox de Zoom em tela cheia ao toque (`🔍 Toque para Ampliar`) e grade moderna de especificações técnicas (*Specs Grid*).
