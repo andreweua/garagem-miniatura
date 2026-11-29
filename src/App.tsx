@@ -1332,6 +1332,26 @@ export default function App() {
     );
   };
 
+  const handleUpdateCarPhoto = (carId: number, dataUrl: string) => {
+    setCustomCars((prev) => {
+      const existing = prev.find((c) => c.id === carId);
+      const baseCar = allCars.find((c) => c.id === carId);
+      if (!baseCar) return prev;
+      const updatedCar = { ...(existing || baseCar), foto: dataUrl };
+      const updated = [updatedCar, ...prev.filter((c) => c.id !== carId)];
+      try {
+        localStorage.setItem('garagem_custom_cars', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+
+    if (selectedCar && selectedCar.id === carId) {
+      setSelectedCar((prev) => (prev ? { ...prev, foto: dataUrl } : null));
+    }
+
+    alert('📸 Foto da miniatura atualizada com sucesso no seu acervo!');
+  };
+
   const handleApproveReport = (report: IaReportEntry, updatedStoryText?: string) => {
     const finalText = (updatedStoryText || report.cleanMarkdown).trim();
 
@@ -1987,6 +2007,66 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                     <span className="photo-zoom-hint">🔍 Toque para Ampliar</span>
                   </div>
 
+                  {isCuratorUnlocked && (
+                    <div style={{ marginTop: '10px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                      <label
+                        className="btn-mini"
+                        style={{
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          padding: '6px 14px',
+                          fontSize: '0.82rem',
+                          background: 'rgba(59, 130, 246, 0.2)',
+                          border: '1px solid rgba(59, 130, 246, 0.4)',
+                          color: '#93c5fd',
+                          borderRadius: '8px'
+                        }}
+                      >
+                        📷 Anexar Foto da Miniatura
+                        <input
+                          type="file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file && selectedCar) {
+                              const targetCarId = selectedCar.id;
+                              const reader = new FileReader();
+                              reader.onload = async (ev) => {
+                                const raw = String(ev.target?.result || '');
+                                const compressed = await compressAndStripExifBase64(raw, 800);
+                                const dataUrl = compressed.startsWith('data:')
+                                  ? compressed
+                                  : `data:image/jpeg;base64,${compressed}`;
+                                handleUpdateCarPhoto(targetCarId, dataUrl);
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn-mini"
+                        style={{
+                          padding: '6px 14px',
+                          fontSize: '0.82rem',
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid rgba(255, 255, 255, 0.2)',
+                          color: '#e2e8f0',
+                          borderRadius: '8px'
+                        }}
+                        onClick={() => {
+                          setSelectedCar(null);
+                          setCuratorModalOpen(true);
+                        }}
+                      >
+                        🛡️ Abrir Curadoria
+                      </button>
+                    </div>
+                  )}
+
                   <div style={{ marginTop: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                       <span className="card-badge">{selectedCar.categoria}</span>
@@ -2020,7 +2100,7 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
                     </div>
                     <div className="spec-card">
                       <span className="spec-label">Escala da Miniatura</span>
-                      <strong className="spec-value">{selectedCar.escala || '1:64'}</strong>
+                      <strong className="spec-value">{selectedCar.escala || '—'}</strong>
                     </div>
                     {selectedCar.precoCompra && (
                       <div className="spec-card">

@@ -98,8 +98,8 @@ export function parseNewCarFromReport(
     categoria = 'Esportivo';
   }
 
-  // 4. Extrai fabricante da miniatura se citado
-  let fabricante = 'Hot Wheels';
+  // 4. Extrai fabricante da miniatura SOMENTE se citado explicitamente no texto
+  let fabricante = '—';
   const knownFab = [
     'Hot Wheels',
     'Matchbox',
@@ -111,7 +111,13 @@ export function parseNewCarFromReport(
     'Greenlight',
     'Majorette',
     'Tomica',
-    'Sunnyside'
+    'Sunnyside',
+    'RMZ City',
+    'Kyosho',
+    'AutoArt',
+    'Minichamps',
+    'Schuco',
+    'Siku'
   ];
   for (const fab of knownFab) {
     if (lower.includes(fab.toLowerCase())) {
@@ -119,6 +125,16 @@ export function parseNewCarFromReport(
       break;
     }
   }
+
+  // Extrai escala apenas se mencionada expressamente (ex: 1:64, 1:43, 1:36, 1:24, 1:18)
+  const escalaMatch = text.match(/\b1:(18|24|32|36|43|64|72|87)\b/);
+  const escala = escalaMatch ? `1:${escalaMatch[1]}` : undefined;
+
+  // Define ícone coerente com a categoria
+  let icon = '🏎️';
+  if (categoria === 'Utilitário') icon = '🛻';
+  else if (categoria === 'Viatura / Serviço') icon = lower.includes('táxi') || lower.includes('taxi') ? '🚕' : '🚓';
+  else if (categoria === 'Clássico' || categoria === 'Nacional') icon = '🚗';
 
   // 5. Separa Marca e Modelo a partir do texto identificado
   let cleanName = rawIdentificado
@@ -155,8 +171,8 @@ export function parseNewCarFromReport(
     ano,
     categoria,
     fabricante,
-    escala: '1:64',
-    icon: '🏎️',
+    escala,
+    icon,
     foto,
     historia: text
   };

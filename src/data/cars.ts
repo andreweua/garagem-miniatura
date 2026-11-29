@@ -105,7 +105,8 @@ export const CARS_DATA: CarItem[] = [
   {"id":102,"marca":"Ford","modelo":"Mustang","ano":"1964","fabricante":"—","categoria":"Muscle Car","icon":"🏎️","foto":""},
   {"id":103,"marca":"Volkswagen","modelo":"Golf GTI (Mk6)","ano":"2010","fabricante":"—","categoria":"Esportivo","icon":"🏎️","foto":""},
   {"id":104,"marca":"Porsche","modelo":"911 GT3 RS","ano":"—","fabricante":"—","categoria":"Esportivo","icon":"🏎️","foto":""},
-  {"id":105,"marca":"McLaren","modelo":"Senna","ano":"—","fabricante":"—","categoria":"Esportivo","icon":"🏎️","foto":""}
+  {"id":105,"marca":"McLaren","modelo":"Senna","ano":"—","fabricante":"—","categoria":"Esportivo","icon":"🏎️","foto":""},
+  {"id":106,"marca":"Toyota","modelo":"SW4 (Hilux SW4)","ano":"2020","fabricante":"—","categoria":"Utilitário","icon":"🛻","foto":"","historia":"A segunda geração da Toyota SW4 (conhecida como Fortuner em outros mercados), lançada originalmente em 2015 e reestilizada em 2020, consolidou-se como um dos utilitários esportivos mais vendidos e respeitados do mundo, compartilhando a robusta plataforma da picape Hilux. A miniatura retrata fielmente o modelo em pintura branca, destacando-se pelas rodas esportivas em liga leve com acabamento prateado, linhas fluidas da carroceria e apliques em plástico preto nas caixas de roda que reforçam sua vocação aventureira."}
 ];
 
 export const vehicles = CARS_DATA;

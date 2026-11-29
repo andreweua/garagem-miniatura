@@ -11,6 +11,14 @@ Todas as alterações notáveis deste projeto serão documentadas neste arquivo,
 
 ---
 
+## [2.9.4] - 2026-11-29
+### Adicionado & Corrigido
+- **Veículo #106 (Toyota SW4 Hilux 2020) Oficializado no Catálogo Global:** Adicionado nativamente ao `cars.ts` e distribuído para todos os celulares e para a versão Web PWA em produção.
+- **Eliminação de Alucinações de Escala e Fabricante:** Removidos fallbacks arbitrários (Hot Wheels e 1:64); campos sem detecção explícita agora permanecem como `—` (a definir pelo curador) em vez de palpites forçados.
+- **Botão "Anexar / Trocar Foto" no Modal do Veículo:** Curadores autenticados com PIN podem agora adicionar ou atualizar a foto de qualquer veículo do acervo diretamente pelo card de detalhes, com compressão automática.
+
+---
+
 ## [2.9.3] - 2026-11-29
 ### Corrigido
 - **Integração de Novos Veículos da Curadoria no Acervo:** Correção no fluxo de aprovação de "Novas Aquisições" na Fila de Moderação da Curadoria. Agora, ao aprovar um novo veículo analisado pela IA, ele é automaticamente cadastrado no acervo com ID sequencial (`#106+`), foto vinculada, história salva e rolagem suave com destaque visual para o novo card.
