@@ -1487,21 +1487,93 @@ export default function App() {
     return 0;
   };
 
-  const handleImportJsonReports = (imported: IaReportEntry[]) => {
-    const existingIds = new Set(iaReports.map((r) => r.id));
-    const newReports: IaReportEntry[] = [];
-    for (const r of imported) {
-      if (r && r.id && !existingIds.has(r.id)) {
-        existingIds.add(r.id);
-        newReports.push(r);
+  const handleImportJsonData = (parsed: any) => {
+    let importedCarsCount = 0;
+    let importedReportsCount = 0;
+
+    // 1. Veículos customizados (garagem_custom_cars)
+    const carsList: CarItem[] = Array.isArray(parsed)
+      ? parsed.filter((item: any) => item && typeof item.id === 'number' && item.marca && item.modelo)
+      : Array.isArray(parsed?.customCars)
+      ? parsed.customCars
+      : [];
+
+    if (carsList.length > 0) {
+      setCustomCars((prev) => {
+        const map = new Map(prev.map((c) => [c.id, c]));
+        for (const c of carsList) {
+          map.set(c.id, c);
+        }
+        const updated = Array.from(map.values());
+        try {
+          localStorage.setItem('garagem_custom_cars', JSON.stringify(updated));
+        } catch {}
+        importedCarsCount = carsList.length;
+        return updated;
+      });
+    }
+
+    // 2. Relatórios de Moderação
+    const rawReports = Array.isArray(parsed)
+      ? parsed.filter((item: any) => item && item.id && (item.detectedVehicleName || item.cleanMarkdown))
+      : Array.isArray(parsed?.iaReports)
+      ? parsed.iaReports
+      : Array.isArray(parsed?.reports)
+      ? parsed.reports
+      : [];
+
+    if (rawReports.length > 0) {
+      const existingIds = new Set(iaReports.map((r) => r.id));
+      const newReports: IaReportEntry[] = [];
+      for (const r of rawReports) {
+        if (r && r.id && !existingIds.has(r.id)) {
+          existingIds.add(r.id);
+          newReports.push(r);
+        }
+      }
+      if (newReports.length > 0) {
+        setIaReports((prev) => [...newReports, ...prev]);
+        importedReportsCount = newReports.length;
       }
     }
-    if (newReports.length > 0) {
-      setIaReports((prev) => [...newReports, ...prev]);
-      alert(`🎉 ${newReports.length} novo(s) relatório(s) importado(s) para a Moderação!`);
-    } else {
-      alert('ℹ️ Nenhum relatório novo encontrado no arquivo selecionado.');
+
+    // 3. Histórias customizadas
+    if (parsed && typeof parsed.stories === 'object' && parsed.stories !== null) {
+      setStories((prev) => {
+        const updated = { ...prev, ...parsed.stories };
+        try {
+          localStorage.setItem('garagem_car_stories', JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
     }
+
+    if (importedCarsCount > 0 || importedReportsCount > 0) {
+      alert(`🎉 Importação concluída com sucesso!\n• ${importedCarsCount} veículo(s) customizado(s) sincronizado(s) no acervo.\n• ${importedReportsCount} relatório(s) adicionado(s) à Fila de Moderação.`);
+    } else {
+      alert('ℹ️ Nenhum dado novo encontrado no arquivo selecionado.');
+    }
+  };
+
+  const handleExportBackup = () => {
+    const backup = {
+      version: runtimePlatform.version || pkg.version,
+      exportedAt: new Date().toISOString(),
+      customCars,
+      stories,
+      iaReports
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `garagem_acervo_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJsonReports = (imported: IaReportEntry[]) => {
+    handleImportJsonData(imported);
   };
 
   const handleStudioCameraCapture = async (fullDataUrl: string) => {
@@ -2941,6 +3013,8 @@ Responda em português usando Markdown limpo (sem blocos de código \`\`\`, sem 
         setApiKey={setApiKey}
         onSyncCloudReports={handleSyncCloudReports}
         onImportJsonReports={handleImportJsonReports}
+        onImportJsonData={handleImportJsonData}
+        onExportBackup={handleExportBackup}
       />
 
       {/* CÂMERA DE ESTÚDIO PARA O SCANNER IA */}

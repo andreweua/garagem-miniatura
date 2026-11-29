@@ -21,6 +21,8 @@ interface CuratorModalProps {
   onOpenStudioCameraForNewCar?: () => void;
   onSyncCloudReports?: () => Promise<number>;
   onImportJsonReports?: (importedReports: IaReportEntry[]) => void;
+  onImportJsonData?: (parsedData: any) => void;
+  onExportBackup?: () => void;
 }
 
 const DEFAULT_PIN = '2026';
@@ -41,7 +43,9 @@ export function CuratorModal({
   apiKey,
   setApiKey,
   onSyncCloudReports,
-  onImportJsonReports
+  onImportJsonReports,
+  onImportJsonData,
+  onExportBackup
 }: CuratorModalProps) {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -126,15 +130,18 @@ export function CuratorModal({
       try {
         const text = String(ev.target?.result || '');
         const parsed = JSON.parse(text);
-        const list = Array.isArray(parsed)
-          ? parsed
-          : (parsed.reports || [parsed.content || parsed]);
-        if (onImportJsonReports) {
+        if (onImportJsonData) {
+          onImportJsonData(parsed);
+          setSyncCloudMsg(`✅ Arquivo importado de ${file.name}!`);
+        } else if (onImportJsonReports) {
+          const list = Array.isArray(parsed)
+            ? parsed
+            : (parsed.reports || [parsed.content || parsed]);
           onImportJsonReports(list);
           setSyncCloudMsg(`✅ Relatório importado de ${file.name}!`);
         }
       } catch {
-        alert('Erro ao ler arquivo JSON. Verifique se é um arquivo de relatório válido.');
+        alert('Erro ao ler arquivo JSON. Verifique se é um arquivo de relatório ou backup válido.');
       }
     };
     reader.readAsText(file);
@@ -403,7 +410,7 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                           margin: 0,
                           fontSize: '13px'
                         }}
-                        title="Importar relatórios (.json) gerados em outro celular ou salvos no Drive"
+                        title="Importar relatórios ou acervo (.json) de outro celular ou backup"
                       >
                         📁 Importar JSON
                         <input
@@ -413,6 +420,28 @@ Identifique o veículo e responda ESTRITAMENTE em formato JSON (sem blocos markd
                           style={{ display: 'none' }}
                         />
                       </label>
+
+                      {onExportBackup && (
+                        <button
+                          type="button"
+                          className="btn-mini"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            padding: '6px 10px',
+                            margin: 0,
+                            fontSize: '13px',
+                            background: 'rgba(16, 185, 129, 0.2)',
+                            border: '1px solid rgba(16, 185, 129, 0.4)',
+                            color: '#6ee7b7',
+                            cursor: 'pointer'
+                          }}
+                          onClick={onExportBackup}
+                          title="Exportar todas as miniaturas customizadas e relatórios deste aparelho para um arquivo JSON"
+                        >
+                          📤 Exportar Acervo
+                        </button>
+                      )}
 
                       <a
                         href={GOOGLE_DRIVE_FOLDER_URL}

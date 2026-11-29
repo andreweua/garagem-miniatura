@@ -1,11 +1,11 @@
-# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.5)
+# 🏎️ Garagem em Miniatura - Controlador da Aplicação (v2.9.6)
 
 > Progressive Web App (PWA) e App Multiplataforma Nativo (**Android** + **iOS**) com arquitetura **Live Over-The-Air (OTA)** para catalogação, preservação histórica, filtragem inteligente, Painel de Curadoria In-App com PIN, Fila de Moderação em Nuvem, Modal de 3 Abas com Zoom, Notificador Inteligente de Atualizações e Scanner Fotográfico com Inteligência Artificial para réplicas automotivas em miniatura.
 
 Desenvolvido por **PereiraLabs (Divisão de Tecnologia e IA da Louzada & Pereira - Soluções Digitais)**.  
 Hospedagem Oficial em Produção: [andreweua.github.io/garagem-miniatura/](https://andreweua.github.io/garagem-miniatura/)  
 Repositório Oficial: [github.com/andreweua/garagem-miniatura](https://github.com/andreweua/garagem-miniatura)  
-Último APK Android (v2.9.5): [Garagem-Miniatura-v2.9.5.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.5/Garagem-Miniatura-v2.9.5.apk)
+Último APK Android (v2.9.6): [Garagem-Miniatura-v2.9.6.apk](https://github.com/andreweua/garagem-miniatura/releases/download/v2.9.6/Garagem-Miniatura-v2.9.6.apk)
 
 ---
 
@@ -156,6 +156,9 @@ npm run build:ios
 ## 📝 Histórico Completo de Versões e Evolução do Projeto
 
 ### 💎 Ciclo de Refinamento de UX, Curadoria Cloud & Alta Performance (v2.9)
+* **v2.9.6:**
+  - **Veículo #107 (Peugeot 207 Passion Sedan 2008) Oficializado no Catálogo Mestre:** Registrado no catálogo oficial `cars.ts` e distribuído com foto real otimizada (`img/107.jpg`) para todas as plataformas (Android, iOS e Web PWA).
+  - **Exportação e Importação de Backup Completo:** Adicionados os botões `📤 Exportar Acervo` e `📁 Importar JSON` na barra de ferramentas da Curadoria, permitindo transferir instantaneamente miniaturas customizadas, fotos, histórias e relatórios entre diferentes celulares e o PWA.
 * **v2.9.5:**
   - **Troca e Remoção de Fotos:** Suporte completo para curadores autenticados com PIN trocarem ou removerem fotos de miniaturas (`📷 Trocar Foto` e `🗑️ Remover Foto`), restaurando a foto padrão do acervo quando desejado.
   - **Edição In-App de Ficha Técnica:** Adição do modo `✏️ Editar Ficha` no modal de detalhes, possibilitando editar em tempo real o Preço de Compra, Fabricante, Escala e Local/Loja de Aquisição.

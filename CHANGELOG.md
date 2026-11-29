@@ -11,6 +11,14 @@ Todas as alterações notáveis deste projeto serão documentadas neste arquivo,
 
 ---
 
+## [2.9.6] - 2026-11-29
+### Adicionado & Sincronizado
+- **Veículo #107 (Peugeot 207 Passion Sedan 2008) Oficializado Globalmente:** Integrado ao catálogo mestre `cars.ts` e distribuído com foto real otimizada (`img/107.jpg`) para todas as plataformas (Android, iOS e Web PWA).
+- **Exportação e Importação de Backup Completo:** Adicionados botões `📤 Exportar Acervo` e `📁 Importar JSON` no Painel de Curadoria, permitindo transferir instantaneamente miniaturas customizadas, fotos, histórias e relatórios entre diferentes celulares e o PWA sem depender de sincronização externa.
+- **Merge Inteligente de Dados:** Sistema atualizado para mesclar veículos customizados locais preservando IDs e fotos já existentes.
+
+---
+
 ## [2.9.5] - 2026-11-29
 ### Adicionado & Aprimorado
 - **Troca e Remoção de Foto da Miniatura:** Botões dedicados `📷 Trocar Foto` e `🗑️ Remover Foto` (com confirmação e restauração da imagem padrão) disponíveis no modal de detalhes do veículo para curadores autenticados com PIN.
